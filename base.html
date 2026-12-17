@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}LIFEGRID AI{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  {% block head %}{% endblock %}
+</head>
+<body>
+{% if session.get('user_id') %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">L</span><span>LIFEGRID <b>AI</b><small>EMERGENCY INTELLIGENCE</small></span></a>
+    <div class="nav-label">WORKSPACE</div>
+    <nav>
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' else '' }}">▦ <span>Overview</span></a>
+      <a href="{{ url_for('emergency') }}" class="{{ 'active' if request.endpoint == 'emergency' else '' }}">＋ <span>New emergency</span></a>
+      <a href="{{ url_for('incidents') }}" class="{{ 'active' if request.endpoint == 'incidents' else '' }}">◎ <span>Incident reports</span></a>
+      <a href="{{ url_for('hospitals') }}" class="{{ 'active' if request.endpoint == 'hospitals' else '' }}">✚ <span>Hospitals</span></a>
+      <a href="{{ url_for('ambulances') }}" class="{{ 'active' if request.endpoint == 'ambulances' else '' }}">▰ <span>Ambulance units</span></a>
+    </nav>
+    <div class="sidebar-bottom"><div class="demo-pill"><i></i> DEMO ENVIRONMENT</div><a class="logout" href="{{ url_for('logout') }}">↗ <span>Sign out</span></a></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><span class="eyebrow">LIFEGRID OPERATIONS</span><h1>{% block page_heading %}Overview{% endblock %}</h1></div><div class="user-chip"><span class="avatar">{{ session.get('user_name','U')[:1]|upper }}</span><span>{{ session.get('user_name','User') }}</span></div></header>
+    <div class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+      {% block content %}{% endblock %}
+      <footer>© 2026 LIFEGRID AI · Student prototype · Not for real-world emergency dispatch</footer>
+    </div>
+  </main>
+</div>
+{% else %}
+  {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category, message in messages %}<div class="flash {{ category }} auth-flash">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+  {% block auth_content %}{% endblock %}
+{% endif %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body></html>

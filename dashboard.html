@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Overview · LIFEGRID AI{% endblock %}{% block page_heading %}Operations overview{% endblock %}
+{% block content %}
+<div class="welcome-row"><div><h2>Good to see you, {{ session.get('user_name','there') }}.</h2><p class="muted">Here is the current snapshot of your demo response workspace.</p></div><a class="btn primary" href="{{ url_for('emergency') }}">＋ Create report</a></div>
+<div class="notice wide">DEMO MODE — All hospital and ambulance records are simulated. This dashboard does not contact responders or emergency services.</div>
+<div class="stats-grid">
+<div class="stat-card"><div class="stat-top"><span>Total reports</span><span class="stat-icon blue">◎</span></div><strong>{{ counts.total }}</strong><small>All recorded incidents</small></div>
+<div class="stat-card"><div class="stat-top"><span>Active reports</span><span class="stat-icon orange">◷</span></div><strong>{{ counts.active }}</strong><small>Not marked resolved</small></div>
+<div class="stat-card"><div class="stat-top"><span>High priority</span><span class="stat-icon red">!</span></div><strong>{{ counts.high }}</strong><small>Keyword-based demo flag</small></div>
+<div class="stat-card"><div class="stat-top"><span>Resolved</span><span class="stat-icon green">✓</span></div><strong>{{ counts.resolved }}</strong><small>Marked resolved in demo</small></div>
+</div>
+<div class="two-col">
+<section class="panel"><div class="panel-head"><div><span class="eyebrow">LATEST ACTIVITY</span><h3>Recent incident reports</h3></div><a class="text-link" href="{{ url_for('incidents') }}">View all →</a></div>
+{% if emergencies %}<div class="table-wrap"><table><thead><tr><th>REPORT</th><th>LOCATION</th><th>PRIORITY</th><th>STATUS</th></tr></thead><tbody>{% for e in emergencies %}<tr><td><b>#{{ e.id }} · {{ e.emergency_type }}</b><small>{{ e.created_at }}</small></td><td>{{ e.location }}</td><td><span class="priority {{ e.priority|lower }}">{{ e.priority }}</span></td><td><span class="status">{{ e.status }}</span></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty"><span>◎</span><b>No reports yet</b><p>Create a demo emergency report to see it here.</p><a class="text-link" href="{{ url_for('emergency') }}">Create first report →</a></div>{% endif %}</section>
+<section class="panel resource-panel"><div class="panel-head"><div><span class="eyebrow">DEMO RESOURCES</span><h3>Network snapshot</h3></div><span class="live-tag">SIMULATED</span></div><div class="resource-row"><span class="resource-icon">✚</span><div><b>{{ hospitals }} hospitals</b><small>Fictional directory entries</small></div></div><div class="resource-row"><span class="resource-icon">▰</span><div><b>{{ ambulances }} available units</b><small>Demo status only — not dispatchable</small></div></div><div class="map-placeholder"><div class="map-grid"></div><span class="map-pin">⌖</span><div><b>Map integration ready</b><small>Incident coordinates appear when provided.</small></div></div></section>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LIFEGRID AI emergency response coordination hackathon prototype">
+  <title>LIFEGRID AI | Emergency Command Centre</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">L<span>+</span></div>
+        <div><div class="brand-name">LIFEGRID <b>AI</b></div><div class="brand-sub">EMERGENCY INTELLIGENCE</div></div>
+      </div>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-link active" data-page="dashboard"><span>▦</span> Command Centre</button>
+      <button class="nav-link" data-page="incidents"><span>◈</span> Incidents <i id="side-count">0</i></button>
+      <button class="nav-link" data-page="map"><span>⌖</span> Live Map</button>
+      <button class="nav-link" data-page="resources"><span>＋</span> Resources</button>
+      <button class="nav-link" data-page="analytics"><span>▥</span> Analytics</button>
+      <div class="sidebar-bottom">
+        <div class="system-card"><span class="pulse"></span><div><b>Demo system online</b><small>Prototype environment</small></div></div>
+        <div class="profile"><div class="avatar">LG</div><div><b>Command Operator</b><small>Demo workspace</small></div></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div><div class="eyebrow">LIFEGRID AI / OPERATIONS</div><h1 id="page-title">Command Centre</h1></div>
+        <div class="top-actions"><span class="live-pill"><span class="pulse"></span> DEMO LIVE</span><button class="primary-btn" id="new-incident-top">＋ New incident</button></div>
+      </header>
+
+      <div class="demo-banner">DEMO MODE · All hospitals, responders, availability and capacity are simulated. This system does not dispatch real emergency services. For a real emergency in India, call <b>112</b>.</div>
+
+      <section class="page active" id="page-dashboard">
+        <div class="welcome-row"><div><h2>Situation overview</h2><p>Monitor demo incidents and coordination activity.</p></div><div class="date-chip" id="today-label">TODAY</div></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Total incidents</span><span class="stat-icon">◈</span></div><strong id="stat-total">0</strong><small>All submitted reports</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Active incidents</span><span class="stat-icon orange">⌁</span></div><strong id="stat-active">0</strong><small>Not yet resolved</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Critical priority</span><span class="stat-icon red">!</span></div><strong id="stat-critical">0</strong><small>Requires urgent review</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Resolved</span><span class="stat-icon green">✓</span></div><strong id="stat-resolved">0</strong><small>Marked resolved in demo</small></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel map-panel"><div class="panel-heading"><div><h3>Incident overview map</h3><p>Demo area · Kanyakumari district</p></div><button class="text-btn" data-goto="map">Open map ↗</button></div><div id="dashboard-map" class="map"></div><div class="map-legend"><span><i class="dot red-dot"></i> Incident</span><span><i class="dot blue-dot"></i> Hospital (demo)</span><span><i class="dot green-dot"></i> Responder (demo)</span></div></article>
+          <article class="panel activity-panel"><div class="panel-heading"><div><h3>Recent incidents</h3><p>Latest submitted reports</p></div><button class="text-btn" data-goto="incidents">View all ↗</button></div><div id="recent-list" class="recent-list"><div class="empty">No demo incidents yet. Create one to begin.</div></div></article>
+        </div>
+        <div class="bottom-grid">
+          <article class="panel"><div class="panel-heading"><div><h3>Incident categories</h3><p>Distribution of submitted reports</p></div></div><div class="chart-wrap"><canvas id="category-chart"></canvas></div></article>
+          <article class="panel quick-panel"><div class="panel-heading"><div><h3>Quick actions</h3><p>Start a demo workflow</p></div></div><button class="quick-action" id="quick-create"><span class="quick-icon">＋</span><span><b>Report an incident</b><small>Submit a new emergency report</small></span><span class="arrow">→</span></button><button class="quick-action" data-goto="resources"><span class="quick-icon">⌖</span><span><b>View resources</b><small>See simulated response resources</small></span><span class="arrow">→</span></button></article>
+        </div>
+      </section>
+
+      <section class="page" id="page-incidents">
+        <div class="section-head"><div><h2>Incident management</h2><p>Review reports and update their demo workflow status.</p></div><button class="primary-btn" id="new-incident-list">＋ Create incident</button></div>
+        <article class="panel"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Incident</th><th>Priority</th><th>AI score</th><th>Assigned demo resource</th><th>Status</th><th>Action</th></tr></thead><tbody id="incident-table"><tr><td colspan="7" class="empty">No incidents submitted yet.</td></tr></tbody></table></div></article>
+      </section>
+
+      <section class="page" id="page-map">
+        <div class="section-head"><div><h2>Operations map</h2><p>Visualise demo reports, hospitals and responders.</p></div></div>
+        <article class="panel"><div id="full-map" class="map full-map"></div><div class="map-legend"><span><i class="dot red-dot"></i> Incident</span><span><i class="dot blue-dot"></i> Hospital (demo)</span><span><i class="dot green-dot"></i> Responder (demo)</span></div></article>
+      </section>
+
+      <section class="page" id="page-resources">
+        <div class="section-head"><div><h2>Resource directory</h2><p>Fictional resources for demonstration only — not real availability.</p></div></div>
+        <div class="resource-columns"><article class="panel"><div class="panel-heading"><div><h3>Demo hospitals</h3><p>Sample facility directory</p></div></div><div id="hospital-list" class="resource-list"></div></article><article class="panel"><div class="panel-heading"><div><h3>Demo responders</h3><p>Simulated resource status</p></div></div><div id="responder-list" class="resource-list"></div></article></div>
+      </section>
+
+      <section class="page" id="page-analytics">
+        <div class="section-head"><div><h2>Analytics & insights</h2><p>Summary of the current demo dataset.</p></div></div>
+        <div class="stats-grid"><article class="stat-card"><div class="stat-top"><span>Average AI score</span><span class="stat-icon">◎</span></div><strong id="avg-score">0</strong><small>Across submitted incidents</small></article><article class="stat-card"><div class="stat-top"><span>High + critical</span><span class="stat-icon red">!</span></div><strong id="high-count">0</strong><small>Priority recommendations</small></article></div>
+        <div class="bottom-grid"><article class="panel"><div class="panel-heading"><div><h3>Priority distribution</h3><p>Rule-based demo classification</p></div></div><div class="chart-wrap"><canvas id="priority-chart"></canvas></div></article><article class="panel"><div class="panel-heading"><div><h3>Category distribution</h3><p>Incident reports by type</p></div></div><div class="chart-wrap"><canvas id="analytics-category-chart"></canvas></div></article></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="incident-modal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head"><div><div class="eyebrow">NEW REPORT / DEMO</div><h2>Create an incident</h2><p>Use fictional details for your presentation.</p></div><button class="close-btn" id="close-modal" aria-label="Close">×</button></div>
+      <form id="incident-form">
+        <div class="form-grid">
+          <label>Reporter name<input name="reporter" maxlength="80" placeholder="Demo Reporter" required value="Demo Reporter"></label>
+          <label>Incident category<select name="category" required><option value="road_accident">Road accident</option><option value="medical">Medical emergency</option><option value="fire">Fire</option><option value="flood">Flood</option><option value="missing_person">Missing person</option><option value="other">Other</option></select></label>
+          <label class="full">Incident description<textarea name="description" maxlength="1000" rows="3" required placeholder="Describe the demo incident...">Two people involved. One person is injured and needs medical attention.</textarea></label>
+          <label>People affected<input name="people" type="number" min="1" max="100" value="2" required></label>
+          <label>Latitude<input name="latitude" type="number" step="any" value="8.0883" required></label>
+          <label>Longitude<input name="longitude" type="number" step="any" value="77.5385" required></label>
+        </div>
+        <div class="form-note">Demo location defaults to Kanyakumari. Do not enter real personal or medical information.</div>
+        <button class="primary-btn submit-btn" type="submit">Analyse & submit report →</button>
+      </form>
+      <div id="analysis-result" class="analysis-result hidden"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

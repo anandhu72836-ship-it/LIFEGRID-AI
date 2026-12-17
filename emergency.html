@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}New report · LIFEGRID AI{% endblock %}{% block page_heading %}Create emergency report{% endblock %}
+{% block content %}
+<div class="notice wide">Training/demo form only. Do not enter real personal or medical information. In an actual emergency, contact local emergency services directly; in India call 112.</div>
+<div class="form-layout"><section class="panel form-panel"><div class="panel-head"><div><span class="eyebrow">INCIDENT INTAKE</span><h3>Report details</h3><p class="muted">Fields marked * are required.</p></div></div>
+<form method="post" id="emergency-form">
+<div class="form-grid"><div><label>Patient / reporter name</label><input name="patient_name" placeholder="Demo name"></div><div><label>Contact number</label><input name="phone" placeholder="Fictional number"></div>
+<div><label>Emergency category *</label><select name="emergency_type" required><option>Medical</option><option>Road accident</option><option>Fire</option><option>Natural disaster</option><option>Other</option></select></div><div><label>Location / area *</label><input name="location" id="location" placeholder="e.g. Demo location, Chennai" required></div>
+<div class="full-field"><label>Description *</label><textarea name="description" rows="4" placeholder="Describe the fictional demo scenario..." required></textarea></div>
+<div><label>Latitude (optional)</label><input name="latitude" id="latitude" type="number" step="any" placeholder="13.0827"></div><div><label>Longitude (optional)</label><input name="longitude" id="longitude" type="number" step="any" placeholder="80.2707"></div></div>
+<div class="form-actions"><button type="button" class="btn secondary" id="locate-btn">◎ Use my location</button><button class="btn primary">Analyze & save report →</button></div>
+</form></section>
+<aside class="panel info-panel"><span class="eyebrow">HOW THE DEMO ANALYSIS WORKS</span><h3>Explainable priority hint</h3><div class="hint-item"><span class="priority high">HIGH</span><p>Configured urgent keywords trigger a high-priority demo flag.</p></div><div class="hint-item"><span class="priority medium">MEDIUM</span><p>Some potentially urgent words trigger a medium flag.</p></div><div class="hint-item"><span class="priority low">LOW</span><p>Other reports receive a low default flag, not a safety clearance.</p></div><div class="notice">This is a simple rule-based demonstration, not validated AI or clinical triage. It can miss emergencies.</div></aside></div>
+{% endblock %}
