@@ -5,7 +5,7 @@ from database import init_db, get_db, seed_demo_data
 from ai_engine import analyze_emergency
 from datetime import datetime
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder=".")
 app.secret_key = "change-this-demo-secret-before-deployment"
 app.config["DATABASE"] = "database/lifegrid.db"
 
